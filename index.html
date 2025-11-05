@@ -1,0 +1,762 @@
+<!-- /index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Escape the MLA Lab — 9th Edition</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb;
+      --accent:#22d3ee; --accent2:#a78bfa; --ok:#34d399; --bad:#fb7185;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1200px 600px at 80% -100px,rgba(34,211,238,.2),transparent),
+                  radial-gradient(900px 500px at -10% -50px,rgba(167,139,250,.15),transparent),
+                  var(--bg);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    header{position:sticky;top:0;background:rgba(15,23,42,.7);backdrop-filter:blur(8px);z-index:5;border-bottom:1px solid #1f2937}
+    .bar{max-width:1100px;margin:auto;display:flex;gap:12px;align-items:center;padding:10px 16px}
+    .bar h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.3px}
+    .bar .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+    button,.btn{appearance:none;border:1px solid #334155;background:#0b1220;color:var(--text);padding:8px 12px;border-radius:10px;cursor:pointer;transition:.15s}
+    button:hover,.btn:hover{border-color:#475569;transform:translateY(-1px)}
+    .pill{font-size:12px;border-radius:999px;padding:4px 10px;border-color:#3b82f6;color:#bfdbfe}
+    main{max-width:1100px;margin:24px auto;padding:0 16px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card);border:1px solid #1f2937;border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+    .wrap{padding:22px}
+    h2{margin:0 0 6px 0}
+    .muted{color:var(--muted)}
+    .grid{display:grid;gap:18px}
+    .cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:880px){.cols-2,.cols-3{grid-template-columns:1fr}}
+    .room{display:none}
+    .room.active{display:block}
+    .lock{display:flex;align-items:center;gap:10px;margin-top:10px}
+    .lock input[type=text]{flex:1;min-width:180px;border:1px solid #334155;background:#0b1220;color:var(--text);padding:10px;border-radius:10px}
+    .lock .status{font-size:13px}
+    .ok{color:var(--ok)}.bad{color:var(--bad)}
+    .cta{display:flex;gap:10px;flex-wrap:wrap}
+    .note{font-size:14px;color:var(--muted)}
+    .tag{display:inline-block;border:1px dashed #334155;padding:6px 10px;border-radius:999px;font-size:12px;margin:4px 4px 0 0}
+    .box{border:1px dashed #334155;border-radius:14px;padding:14px;background:#0b1220}
+    .drags{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    .chip{user-select:none;padding:8px 10px;border-radius:999px;border:1px solid #334155;background:#0a0f1d;cursor:grab}
+    .zones{display:grid;gap:12px;margin-top:10px}
+    .drop{min-height:54px;border:1px dashed #334155;border-radius:12px;padding:10px;background:#0a0f1d}
+    .drop.highlight{outline:2px solid var(--accent)}
+    .small{font-size:13px;color:var(--muted)}
+    .list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+    .item{padding:10px;border:1px solid #334155;border-radius:12px;background:#0a0f1d;cursor:grab}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:700px){.two-col{grid-template-columns:1fr}}
+    .bins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .bin h4{margin:0 0 6px 0}
+    .key{background:#0b1220;border:1px solid #334155;border-radius:10px;padding:8px 10px;color:#93c5fd;font-size:13px}
+    .footer{margin-top:24px;padding:12px 16px;color:#9ca3af;font-size:12px}
+    .kbd{border:1px solid #334155;border-bottom-width:3px;border-radius:8px;padding:2px 6px;font-family:ui-monospace,monospace}
+    .hidden{display:none}
+
+    /* Certificate modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:50;padding:16px}
+    .modal.show{display:flex}
+    .modal-card{width:min(760px,95vw);background:#0c1222;border:1px solid #334155;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #1f2937}
+    .modal-body{padding:18px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:640px){.row{grid-template-columns:1fr}}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field input{border:1px solid #334155;background:#0b1220;color:var(--text);padding:10px;border-radius:10px}
+
+    /* Certificate preview card */
+    .cert{background:#fff;color:#111;border-radius:16px;border:1px solid #e5e7eb;padding:28px}
+    .cert h3{margin:0 0 8px 0;font-size:24px}
+    .cert .sub{color:#374151;font-size:14px;margin-bottom:18px}
+    .cert .line{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+    .sig{height:46px;border-bottom:1px solid #111;min-width:220px}
+    .stamp{font-size:12px;color:#374151}
+
+    /* Print: only show certificate content */
+    @media print{
+      body{background:#fff}
+      header,.room,#certificateModal .modal-header,#certificateModal .modal-body .form, .modal:not(.show){display:none !important}
+      #printArea{display:block !important;position:static !important;box-shadow:none !important;border:none !important}
+      #printArea .cert{page-break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1>Escape the MLA Lab — 9th Edition</h1>
+      <div class="right">
+        <span id="progressPill" class="pill">Progress 0/5</span>
+        <span id="timer" class="pill" title="Elapsed time">00:00</span>
+        <button id="teacherBtn" title="Toggle teacher mode">Teacher Mode</button>
+        <button id="resetBtn" title="Clear progress">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card room active" id="intro">
+      <div class="wrap">
+        <h2>Welcome, Researchers 🔬</h2>
+        <p class="muted">You’re trapped in the Writer’s Lab! Solve five MLA rooms to escape. Use your class MLA slides for clues. Each room gives a code that unlocks the next.</p>
+        <div class="cta"><button id="startBtn">Start Room 1</button><span class="note">Tip: Progress auto-saves to your browser.</span></div>
+        <div class="footer">Scenario & puzzles based on MLA 9 basics (formatting, in-text citations, core elements, containers, publisher/date/location rules).</div>
+      </div>
+    </section>
+
+    <!-- ROOM 1 -->
+    <section class="card room" id="room1" aria-labelledby="r1-title">
+      <div class="wrap">
+        <h2 id="r1-title">Room 1 — The Format Lock</h2>
+        <p class="muted">Drag the correct labels into the matching drop zones of the first page. Then enter the code to continue.</p>
+
+        <div class="grid cols-2">
+          <div>
+            <div class="box">
+              <div class="small">Drop Zones</div>
+              <div class="zones">
+                <div class="drop" data-accept="header">Header: last name + page # (top right)</div>
+                <div class="drop" data-accept="heading">Heading: Name / Teacher / Class / Date</div>
+                <div class="drop" data-accept="title">Title (centered, plain)</div>
+                <div class="drop" data-accept="body">Body: double-spaced, TNR 12pt, 1" margins</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="box">
+              <div class="small">Draggable Labels</div>
+              <div class="drags" id="drags1"></div>
+            </div>
+            <p class="small">All 4 labels must be placed correctly. Clues: margins 1", font 12 pt Times New Roman, header with last name + page number, heading with 4 lines, title centered.</p>
+          </div>
+        </div>
+
+        <div class="lock">
+          <input id="code1" type="text" placeholder="Enter code word" aria-label="Room 1 code" />
+          <button data-action="check1">Unlock</button>
+          <span id="status1" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note">Code hint: the word that describes correct page setup.</p>
+      </div>
+    </section>
+
+    <!-- ROOM 2 -->
+    <section class="card room" id="room2" aria-labelledby="r2-title">
+      <div class="wrap">
+        <h2 id="r2-title">Room 2 — The Citation Cipher</h2>
+        <p class="muted">Match each example to its rule, then type the 4-letter sequence (A–D) in order.</p>
+
+        <div class="grid cols-2">
+          <div class="box">
+            <div class="small">Rules</div>
+            <ol class="small">
+              <li>One author, with page 27</li>
+              <li>Two authors, page 45</li>
+              <li>No author, article “Teen Tech Use”</li>
+              <li>Author named in the sentence, page 17</li>
+            </ol>
+          </div>
+          <div class="box">
+            <div class="small">Examples (A–D)</div>
+            <ol class="small" type="A">
+              <li>(Brown and Lewis 45)</li>
+              <li>(Smith 27)</li>
+              <li>("Teen Tech Use")</li>
+              <li>Jones argues that social media creates pressure (17).</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="lock">
+          <input id="code2" type="text" placeholder="Enter sequence e.g. ABCD" aria-label="Room 2 code" />
+          <button data-action="check2">Unlock</button>
+          <span id="status2" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note">Remember: no author → use a shortened title; author named → just the page number.</p>
+      </div>
+    </section>
+
+    <!-- ROOM 3 -->
+    <section class="card room" id="room3" aria-labelledby="r3-title">
+      <div class="wrap">
+        <h2 id="r3-title">Room 3 — The Works Cited Wall</h2>
+        <p class="muted">Drag to arrange the parts of a simple book citation into the correct order.</p>
+        <div class="two-col">
+          <div class="box">
+            <div class="small">Arrange (top → bottom)</div>
+            <ul id="orderList" class="list" aria-label="Sortable citation parts">
+              <li class="item" data-key="publisher">Publisher</li>
+              <li class="item" data-key="title">Title of Source</li>
+              <li class="item" data-key="date">Publication Date</li>
+              <li class="item" data-key="author">Author</li>
+            </ul>
+          </div>
+          <div class="box">
+            <div class="small">Book Info</div>
+            <p><strong>Author:</strong> John Taylor</p>
+            <p><strong>Title:</strong> <em>The Art of Suspense</em></p>
+            <p><strong>Publisher:</strong> Scholastic Press</p>
+            <p><strong>Year:</strong> 2018</p>
+            <p class="small">Correct MLA order: Author. Title. Publisher, Date.</p>
+          </div>
+        </div>
+        <div class="lock">
+          <input id="code3" type="text" placeholder="Enter code word" aria-label="Room 3 code" />
+          <button data-action="check3">Unlock</button>
+          <span id="status3" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note">Code hint: Join <span class="kbd">Taylor</span> + first title word + year → no spaces.</p>
+      </div>
+    </section>
+
+    <!-- ROOM 4 -->
+    <section class="card room" id="room4" aria-labelledby="r4-title">
+      <div class="wrap">
+        <h2 id="r4-title">Room 4 — The Missing Container</h2>
+        <p class="muted">Drag each item into the correct bin: uses “quotation marks” or <em>italics</em>.</p>
+        <div class="bins">
+          <div class="bin box">
+            <h4>“Quotation Marks”</h4>
+            <div class="drop" data-accept="quote" aria-label="Quote bin"></div>
+          </div>
+          <div class="bin box">
+            <h4><em>Italics</em></h4>
+            <div class="drop" data-accept="italics" aria-label="Italics bin"></div>
+          </div>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <div class="small">Draggables</div>
+          <div id="drags4" class="drags"></div>
+        </div>
+        <div class="lock">
+          <input id="code4" type="text" placeholder="Enter 4-letter code (Q/I)" aria-label="Room 4 code" />
+          <button data-action="check4">Unlock</button>
+          <span id="status4" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note">Plays & books are italicized; articles/songs wear quotes.</p>
+      </div>
+    </section>
+
+    <!-- ROOM 5 -->
+    <section class="card room" id="room5" aria-labelledby="r5-title">
+      <div class="wrap">
+        <h2 id="r5-title">Room 5 — The Publisher’s Vault</h2>
+        <p class="muted">Answer each question. The letter pattern (e.g., BABA) is your final code.</p>
+        <form id="quiz" class="grid cols-2">
+          <div class="box">
+            <p>1) Which website should <em>not</em> list a publisher if the site and publisher are the same?</p>
+            <label><input type="radio" name="q1" value="A"> CNN</label><br/>
+            <label><input type="radio" name="q1" value="B"> YouTube</label><br/>
+            <label><input type="radio" name="q1" value="C"> Forbes</label>
+          </div>
+          <div class="box">
+            <p>2) Which month is <em>not</em> abbreviated?</p>
+            <label><input type="radio" name="q2" value="A"> July</label><br/>
+            <label><input type="radio" name="q2" value="B"> February</label><br/>
+            <label><input type="radio" name="q2" value="C"> October</label>
+          </div>
+          <div class="box">
+            <p>3) Abbreviation for University Press?</p>
+            <label><input type="radio" name="q3" value="A"> U.P.</label><br/>
+            <label><input type="radio" name="q3" value="B"> UP</label><br/>
+            <label><input type="radio" name="q3" value="C"> Univ. P.</label>
+          </div>
+          <div class="box">
+            <p>4) What punctuation follows the location element?</p>
+            <label><input type="radio" name="q4" value="A"> Period</label><br/>
+            <label><input type="radio" name="q4" value="B"> Comma</label><br/>
+            <label><input type="radio" name="q4" value="C"> Semicolon</label>
+          </div>
+        </form>
+        <div class="lock">
+          <input id="code5" type="text" placeholder="Enter 4 letters" aria-label="Room 5 code" />
+          <button data-action="check5">Unlock</button>
+          <span id="status5" class="status" role="status" aria-live="polite"></span>
+        </div>
+        <p class="note">Think of sites where the site <em>is</em> the publisher; months; UP; finish with a period.</p>
+      </div>
+    </section>
+
+    <!-- FINALE -->
+    <section class="card room" id="finale" aria-labelledby="finale-title">
+      <div class="wrap">
+        <h2 id="finale-title">🚪 You Escaped the Writer’s Lab!</h2>
+        <p class="muted">Nicely done. Share your completion screen with your teacher. Try again to beat your time!</p>
+        <div class="cta">
+          <button id="replayBtn">Play Again</button>
+          <button id="certBtn" class="btn">Get Certificate</button>
+          <span id="finalTime" class="key" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEACHER PANEL -->
+    <section class="card" id="teacher" style="display:none">
+      <div class="wrap">
+        <h2>Teacher Panel</h2>
+        <p class="muted">Reveal answers, jump rooms, or demo quickly. (This panel is not visible to students.)</p>
+        <div class="grid cols-3">
+          <div class="box">
+            <h4>Codes</h4>
+            <ul class="small">
+              <li>Room 1: <span class="key">FORMAT</span></li>
+              <li>Room 2: <span class="key">BDCA</span></li>
+              <li>Room 3: <span class="key">TaylorArt2018</span></li>
+              <li>Room 4: <span class="key">QIQI</span></li>
+              <li>Room 5: <span class="key">BABA</span></li>
+            </ul>
+          </div>
+          <div class="box">
+            <h4>Navigation</h4>
+            <div class="cta">
+              <button data-jump="intro">Intro</button>
+              <button data-jump="room1">R1</button>
+              <button data-jump="room2">R2</button>
+              <button data-jump="room3">R3</button>
+              <button data-jump="room4">R4</button>
+              <button data-jump="room5">R5</button>
+              <button data-jump="finale">Finale</button>
+            </div>
+          </div>
+          <div class="box">
+            <h4>Progress</h4>
+            <p class="small">Stored in <code>localStorage['mlaEscapeProgress']</code>. Use Reset to clear.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CERTIFICATE MODAL -->
+  <div id="certificateModal" class="modal" aria-hidden="true" aria-labelledby="cert-title">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="cert-title">Completion Certificate</h3>
+        <div>
+          <button id="printBtn" title="Print certificate">Print</button>
+          <button id="closeCert">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="form">
+          <div class="row">
+            <div class="field">
+              <label for="studentName">Student Name *</label>
+              <input id="studentName" type="text" placeholder="First Last" required />
+            </div>
+            <div class="field">
+              <label for="studentClass">Class / Period (optional)</label>
+              <input id="studentClass" type="text" placeholder="ENG101 Period 3" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Certificate preview: this exact area prints -->
+        <div id="printArea" class="cert" style="margin-top:16px">
+          <h3>Certificate of Completion</h3>
+          <div class="sub">Escape the MLA Lab — 9th Edition</div>
+          <p>This certifies that</p>
+          <p id="certName" style="font-weight:700;font-size:20px;margin:.2rem 0">—</p>
+          <p id="certClass" style="margin:.2rem 0;color:#374151">—</p>
+          <p>successfully completed all five rooms.</p>
+          <div style="margin-top:10px">
+            <div><strong>Elapsed Time:</strong> <span id="certTime">—</span></div>
+            <div><strong>Completion Date:</strong> <span id="certDate">—</span></div>
+            <div class="stamp">URL: <span id="certURL"></span></div>
+          </div>
+          <div class="line">
+            <div class="sig"></div>
+            <div class="stamp">Teacher Signature</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  'use strict';
+  // --------------------- UTILITIES ---------------------
+  const $ = (q,root=document)=>root.querySelector(q);
+  const $$ = (q,root=document)=>Array.from(root.querySelectorAll(q));
+  const storeKey = 'mlaEscapeProgress';
+  const progress = JSON.parse(localStorage.getItem(storeKey) || '{}');
+  const save = ()=>localStorage.setItem(storeKey, JSON.stringify(progress));
+  const setProgress = (k,v)=>{progress[k]=v; save(); renderProgress();};
+  const get = (k, fallback)=> (progress[k]!==undefined ? progress[k] : fallback);
+  const shuffle = (arr)=>{ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
+
+  const rooms = ['intro','room1','room2','room3','room4','room5','finale'];
+  function show(id){
+    rooms.forEach(r=>{
+      const el = document.getElementById(r);
+      if(!el) return;
+      el.classList.toggle('active', r===id);
+    });
+    focusFirstInteractive(id);
+  }
+  function focusFirstInteractive(id){
+    const scope = document.getElementById(id);
+    if(!scope) return;
+    const first = scope.querySelector('input,button,select,textarea,[tabindex]:not([tabindex="-1"])');
+    if(first) first.focus();
+  }
+  function renderProgress(){
+    const count = ['r1','r2','r3','r4','r5'].filter(k=>progress[k]).length;
+    $('#progressPill').textContent = `Progress ${count}/5`;
+  }
+
+  // --------------------- TIMER ---------------------
+  let startTime = progress.startTime ? new Date(progress.startTime) : new Date();
+  let timerInt = null;
+  function startTimer(){
+    if(timerInt) return;
+    timerInt = setInterval(()=>{
+      const s = Math.floor((Date.now()-startTime.getTime())/1000);
+      const m = String(Math.floor(s/60)).padStart(2,'0');
+      const ss= String(s%60).padStart(2,'0');
+      $('#timer').textContent = `${m}:${ss}`;
+    },500);
+  }
+
+  // --------------------- ROOM DATA ---------------------
+  const R1_LABELS = [
+    {id:'header', text:'Header: Last name + page number (top right)'},
+    {id:'heading', text:'Heading: Name / Teacher / Class / Date (Day Month Year)'},
+    {id:'title', text:'Title centered (no bold/underline/italics)'},
+    {id:'body', text:'Body: 1" margins, double-spaced, Times New Roman 12pt'}
+  ];
+  const R4_ITEMS = [
+    {id:'song', text:'“Pretty Hurts” (song)', type:'quote'},
+    {id:'journal', text:'*The Georgia Review* (journal)', type:'italics'},
+    {id:'article', text:'“Free Will” (website article)', type:'quote'},
+    {id:'play', text:'*Romeo and Juliet* (play)', type:'italics'}
+  ];
+
+  // --------------------- BUILDERS ---------------------
+  function buildDraggables(containerId, labels){
+    const c = document.getElementById(containerId);
+    c.innerHTML='';
+    shuffle(labels.slice()).forEach(l=>{
+      const el = document.createElement('div');
+      el.className='chip';
+      el.draggable=true; el.textContent=l.text; el.dataset.id=l.id;
+      el.addEventListener('dragstart', e=>{e.dataTransfer.setData('text/plain', l.id);});
+      c.appendChild(el);
+    });
+  }
+  function restoreR1(){
+    const placed = new Set(get('r1Placed', []));
+    if(!placed.size) return;
+    $$('#room1 .drop').forEach(zone=>{
+      const id = zone.dataset.accept;
+      if(placed.has(id)){
+        zone.textContent = zone.textContent.split('\n')[0];
+        const tag = document.createElement('span');
+        tag.className='tag'; tag.textContent='✔ Placed';
+        zone.appendChild(document.createElement('br')); zone.appendChild(tag);
+        zone.dataset.filled='1';
+        const chip = [...document.querySelectorAll('#drags1 .chip')].find(x=>x.dataset.id===id);
+        chip && chip.remove();
+      }
+    });
+  }
+  function enableDrops(scope){
+    $$('.drop', scope).forEach(zone=>{
+      zone.addEventListener('dragover', e=>{e.preventDefault(); zone.classList.add('highlight')});
+      zone.addEventListener('dragleave',()=>zone.classList.remove('highlight'));
+      zone.addEventListener('drop', e=>{
+        e.preventDefault(); zone.classList.remove('highlight');
+        const id = e.dataTransfer.getData('text/plain');
+        if(!id) return;
+        if(zone.dataset.accept===id){
+          zone.textContent = zone.textContent.split('\n')[0];
+          const tag = document.createElement('span');
+          tag.className='tag'; tag.textContent='✔ Placed';
+          zone.appendChild(document.createElement('br')); zone.appendChild(tag);
+          zone.dataset.filled='1';
+          const chip = [...document.querySelectorAll('.chip')].find(x=>x.dataset.id===id);
+          if(chip) chip.remove();
+          const placed = new Set(get('r1Placed', []));
+          placed.add(id);
+          setProgress('r1Placed', Array.from(placed));
+        } else {
+          zone.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:200});
+        }
+      });
+    });
+  }
+  function makeSortable(list){
+    let dragEl=null;
+    list.addEventListener('dragstart', e=>{
+      if(!e.target.classList.contains('item')) return;
+      dragEl=e.target; e.dataTransfer.effectAllowed='move';
+    });
+    list.addEventListener('dragover', e=>{
+      e.preventDefault();
+      const after=[...list.children].find(li=>{
+        const rect = li.getBoundingClientRect(); return e.clientY < rect.top + rect.height/2;
+      });
+      if(after==null) list.appendChild(dragEl); else list.insertBefore(dragEl, after);
+    });
+    list.addEventListener('dragend', ()=>{
+      setProgress('r3Order', listOrderKeys());
+    });
+    $$('.item',list).forEach(it=>it.draggable=true);
+  }
+  function restoreR3(){
+    const order = get('r3Order', null);
+    if(!order) return;
+    const ul = $('#orderList');
+    const map = {};
+    [...ul.children].forEach(li=>map[li.dataset.key]=li);
+    ul.innerHTML='';
+    order.forEach(k=>{ if(map[k]) ul.appendChild(map[k]); });
+  }
+  function buildDrags4(){
+    const c = document.getElementById('drags4'); c.innerHTML='';
+    shuffle(R4_ITEMS.slice()).forEach(l=>{
+      const el = document.createElement('div'); el.className='chip'; el.textContent=l.text; el.dataset.id=l.id; el.draggable=true;
+      el.addEventListener('dragstart', e=>{e.dataTransfer.setData('text/plain', JSON.stringify(l));});
+      c.appendChild(el);
+    });
+  }
+  function enableBins(){
+    $$('#room4 .drop').forEach(zone=>{
+      zone.addEventListener('dragover', e=>{e.preventDefault(); zone.classList.add('highlight')});
+      zone.addEventListener('dragleave',()=>zone.classList.remove('highlight'));
+      zone.addEventListener('drop', e=>{
+        e.preventDefault(); zone.classList.remove('highlight');
+        const data = JSON.parse(e.dataTransfer.getData('text/plain') || 'null');
+        if(!data) return;
+        if(zone.dataset.accept===data.type){
+          const chip = [...document.querySelectorAll('#drags4 .chip')].find(x=>x.dataset.id===data.id);
+          chip && chip.remove();
+          const tag = document.createElement('div'); tag.className='tag'; tag.textContent=data.text; zone.appendChild(tag);
+          zone.dataset[data.id]='1';
+          const bins = get('r4Bins', {quote:[], italics:[]});
+          if(!bins[data.type].includes(data.id)) bins[data.type].push(data.id);
+          setProgress('r4Bins', bins);
+        } else {
+          zone.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:200});
+        }
+      });
+    });
+  }
+  function restoreR4(){
+    const bins = get('r4Bins', null);
+    if(!bins) return;
+    const left = $('#room4 .drop[data-accept="quote"]');
+    const right = $('#room4 .drop[data-accept="italics"]');
+    const byId = Object.fromEntries(R4_ITEMS.map(x=>[x.id,x]));
+    ['quote','italics'].forEach(type=>{
+      const zone = type==='quote' ? left : right;
+      (bins[type]||[]).forEach(id=>{
+        const item = byId[id];
+        if(!item) return;
+        const tag = document.createElement('div'); tag.className='tag'; tag.textContent=item.text; zone.appendChild(tag);
+      });
+    });
+    (bins.quote||[]).concat(bins.italics||[]).forEach(id=>{
+      const chip = [...document.querySelectorAll('#drags4 .chip')].find(x=>x.dataset.id===id);
+      chip && chip.remove();
+    });
+  }
+
+  // --------------------- QUIZ ---------------------
+  function calcQuizPattern(){
+    const a = new FormData($('#quiz'));
+    return ['q1','q2','q3','q4'].map(k=>a.get(k)||'?').join('');
+  }
+  function restoreQuiz(){
+    const saved = get('quiz', {});
+    Object.entries(saved).forEach(([name, val])=>{
+      const input = document.querySelector(`input[name="${name}"][value="${val}"]`);
+      if(input) input.checked = true;
+    });
+  }
+
+  // --------------------- VALIDATION HELPERS ---------------------
+  function listOrderKeys(){
+    return [...$('#orderList').children].map(li=>li.dataset.key);
+  }
+
+  // --------------------- CERTIFICATE ---------------------
+  function openCert(){
+    const modal = $('#certificateModal');
+    const name = get('studentName','');
+    const cls = get('studentClass','');
+    $('#studentName').value = name;
+    $('#studentClass').value = cls;
+    updateCertPreview();
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+    $('#studentName').focus();
+  }
+  function closeCert(){
+    const modal = $('#certificateModal');
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+  }
+  function updateCertPreview(){
+    const nm = ($('#studentName').value || '—').trim();
+    const cl = ($('#studentClass').value || '—').trim();
+    const t = $('#finalTime').textContent || '—';
+    const date = new Date(get('endTime', new Date().toISOString()));
+    const dateStr = date.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+    $('#certName').textContent = nm || '—';
+    $('#certClass').textContent = cl || '—';
+    $('#certTime').textContent = t.replace('Time: ','') || '—';
+    $('#certDate').textContent = dateStr;
+    $('#certURL').textContent = location.href;
+  }
+  function printCert(){
+    // Persist before print
+    const nm = ($('#studentName').value || '').trim();
+    const cl = ($('#studentClass').value || '').trim();
+    if(!nm){ alert('Enter student name.'); return; }
+    setProgress('studentName', nm);
+    setProgress('studentClass', cl);
+    updateCertPreview();
+    window.print();
+  }
+
+  // --------------------- NAV / BINDINGS ---------------------
+  function nextRoom(id){
+    const i = rooms.indexOf(id); const next = rooms[i+1]||'finale';
+    show(next);
+  }
+
+  function init(){
+    // restore/start timer
+    if(progress.startTime){ startTime = new Date(progress.startTime) } else { setProgress('startTime', new Date().toISOString()); startTime = new Date(progress.startTime); }
+    startTimer(); renderProgress();
+
+    // Build draggable sets
+    buildDraggables('drags1', R1_LABELS); enableDrops($('#room1')); restoreR1();
+
+    // Room 3
+    makeSortable($('#orderList')); restoreR3();
+
+    // Room 4
+    buildDrags4(); enableBins(); restoreR4();
+
+    // Quiz restore + persist on change
+    restoreQuiz();
+    $$('#quiz input[type="radio"]').forEach(inp=>{
+      inp.addEventListener('change', ()=>{
+        const a = new FormData($('#quiz'));
+        const obj = {};
+        ['q1','q2','q3','q4'].forEach(k=>obj[k]=a.get(k)||'');
+        setProgress('quiz', obj);
+      });
+    });
+
+    // Intro
+    $('#startBtn').addEventListener('click',()=>{show('room1')});
+
+    // Room 1 check
+    $('[data-action="check1"]').addEventListener('click',()=>{
+      const okPlaced = $$('#room1 .drop').every(z=>z.dataset.accept && z.dataset.filled==='1');
+      const code = ($('#code1').value||'').trim().toUpperCase();
+      if(okPlaced && code==='FORMAT'){
+        $('#status1').textContent='Unlocked!'; $('#status1').className='status ok';
+        setProgress('r1',true); nextRoom('room1');
+      } else {
+        $('#status1').textContent='Almost! Place all four correctly and enter the code.'; $('#status1').className='status bad';
+      }
+    });
+
+    // Room 2 check
+    $('[data-action="check2"]').addEventListener('click',()=>{
+      const code = ($('#code2').value||'').trim().toUpperCase();
+      if(code==='BDCA'){
+        $('#status2').textContent='Unlocked!'; $('#status2').className='status ok';
+        setProgress('r2',true); nextRoom('room2');
+      } else { $('#status2').textContent='Try again (hint: match rules to examples).'; $('#status2').className='status bad'; }
+    });
+
+    // Room 3 check
+    $('[data-action="check3"]').addEventListener('click',()=>{
+      const order = listOrderKeys().join(','); // should be author,title,publisher,date
+      const code = ($('#code3').value||'').trim();
+      if(order==='author,title,publisher,date' && code.toLowerCase()==='taylorart2018'){
+        $('#status3').textContent='Unlocked!'; $('#status3').className='status ok';
+        setProgress('r3',true); nextRoom('room3');
+      } else {
+        $('#status3').textContent='Check order (Author → Title → Publisher → Date) and code format.'; $('#status3').className='status bad';
+      }
+    });
+
+    // Room 4 check
+    $('[data-action="check4"]').addEventListener('click',()=>{
+      const left = $('#room4 .drop[data-accept="quote"]').querySelectorAll('.tag').length;
+      const right = $('#room4 .drop[data-accept="italics"]').querySelectorAll('.tag').length;
+      const code = ($('#code4').value||'').trim().toUpperCase();
+      if(left===2 && right===2 && code==='QIQI'){
+        $('#status4').textContent='Unlocked!'; $('#status4').className='status ok';
+        setProgress('r4',true); nextRoom('room4');
+      } else {
+        $('#status4').textContent='Two in quotes, two in italics, then enter QIQI.'; $('#status4').className='status bad';
+      }
+    });
+
+    // Room 5 check
+    $('[data-action="check5"]').addEventListener('click',()=>{
+      const pat = calcQuizPattern();
+      const code = ($('#code5').value||'').trim().toUpperCase();
+      if(pat==='BABA' && code==='BABA'){
+        $('#status5').textContent='Vault open!'; $('#status5').className='status ok';
+        setProgress('r5',true);
+        const end = new Date();
+        setProgress('endTime', end.toISOString());
+        const secs = Math.floor((end - startTime)/1000);
+        $('#finalTime').textContent = `Time: ${Math.floor(secs/60)}m ${secs%60}s`;
+        nextRoom('room5');
+      } else {
+        $('#status5').textContent='Check your radio answers and pattern.'; $('#status5').className='status bad';
+      }
+    });
+
+    // teacher panel
+    $('#teacherBtn').addEventListener('click',()=>{
+      const pn = prompt('Enter teacher passphrase (hint: MLA)');
+      if(!pn) return;
+      if(pn.trim().toUpperCase()==='MLA9'){
+        const t = document.getElementById('teacher'); t.style.display = t.style.display==='none'?'block':'none';
+      } else alert('Wrong passphrase');
+    });
+    $$('#teacher [data-jump]').forEach(btn=>{
+      btn.addEventListener('click', ()=>show(btn.dataset.jump));
+    });
+
+    // reset
+    $('#resetBtn').addEventListener('click',()=>{
+      if(confirm('Reset progress and timer?')){
+        localStorage.removeItem(storeKey); location.reload();
+      }
+    });
+
+    // replay
+    $('#replayBtn').addEventListener('click',()=>{localStorage.removeItem(storeKey); location.reload();});
+
+    // certificate bindings
+    $('#certBtn').addEventListener('click', openCert);
+    $('#closeCert').addEventListener('click', closeCert);
+    $('#printBtn').addEventListener('click', printCert);
+    $('#studentName').addEventListener('input', updateCertPreview);
+    $('#studentClass').addEventListener('input', updateCertPreview);
+
+    // If progress exists, jump to last incomplete room
+    const order = ['room1','room2','room3','room4','room5','finale'];
+    const idx = ['r1','r2','r3','r4','r5'].findIndex(k=>!progress[k]);
+    if(idx===-1 && progress.r5){ show('finale'); } else if(idx>-1){ show(order[idx]); } else { show('room1'); }
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
